@@ -13,6 +13,7 @@ export type SectionRailItem = {
 export type SectionRailScrollBlock = ScrollLogicalPosition
 
 export type SectionRailProps = {
+  /** Rail entry ids must be unique. */
   items: SectionRailItem[]
   /** Accessible name for the navigation landmark. */
   ariaLabel?: string

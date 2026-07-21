@@ -1,8 +1,10 @@
 # react-section-rail
 
-Cursor-style left tick rail for in-page section navigation in React.
+Codex-inspired section navigation rail for React.
 
 Give long pages a fixed left rail of ticks. Hover a tick to preview the section. Click to scroll the target into view. Active tick follows scroll position.
+
+This is an independent project inspired by the section navigation interaction in Codex. It is not affiliated with or endorsed by OpenAI.
 
 ## Install
 
@@ -18,7 +20,18 @@ Or add to `package.json`:
 "react-section-rail": "github:uncoooloj/react-section-rail"
 ```
 
-Peer dependencies: `react` and `react-dom` 18+.
+Peer dependency: `react` 18+.
+
+## Try the demo
+
+```bash
+git clone https://github.com/uncoooloj/react-section-rail.git
+cd react-section-rail
+npm install
+npm run demo
+```
+
+Open `http://127.0.0.1:5173`. The demo includes long-form scrolling, hover and keyboard previews, a custom target resolver, and light/dark themes.
 
 ## Quick start
 
@@ -48,7 +61,9 @@ export function Page() {
 }
 ```
 
-Each `items[].id` must match an element `id` in the page.
+By default, each `items[].id` must match an element `id` in the page. Use `resolveTarget` when the logical rail id and DOM id differ.
+
+Define `items` outside the component or memoize it when it is derived. A stable array avoids reconnecting the scroll observer on unrelated parent renders.
 
 ## API
 
@@ -83,14 +98,18 @@ type SectionRailItem = {
 Use this when an id does not map cleanly to `getElementById`:
 
 ```tsx
+function resolveTarget(id: string) {
+  if (id === "top") return document.querySelector<HTMLElement>(".hero")
+  return document.getElementById(id)
+}
+
 <SectionRail
   items={items}
-  resolveTarget={(id) => {
-    if (id === "top") return document.querySelector(".hero")
-    return document.getElementById(id)
-  }}
+  resolveTarget={resolveTarget}
 />
 ```
+
+Keep `resolveTarget` stable by defining it outside the component or wrapping it in `useCallback`. The resolved element may have a different DOM `id`; active-section tracking still uses the rail item's logical `id`.
 
 ## Theming
 
@@ -102,8 +121,14 @@ Override CSS variables on `.section-rail`:
   --section-rail-muted: #737373;
   --section-rail-faint: #a3a3a3;
   --section-rail-popover-bg: #2b2b2b;
+  --section-rail-edge-offset: 0.4rem;
+  --section-rail-height: min(78vh, 32rem);
+  --section-rail-hit-width: 2.75rem;
+  --section-rail-z-index: 30;
 }
 ```
+
+The wider hit target is transparent—the visible marks stay compact. On devices without hover, preview cards are hidden while the anchors remain available.
 
 ## Behavior
 

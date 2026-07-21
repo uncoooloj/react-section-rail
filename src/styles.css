@@ -1,4 +1,4 @@
-/* Cursor-style left tick rail. Override tokens on .section-rail to theme. */
+/* Codex-inspired section rail. Override tokens on .section-rail to theme. */
 
 .section-rail {
   --section-rail-ink: #111111;
@@ -11,18 +11,22 @@
   --section-rail-popover-body: #b0b0b0;
   --section-rail-popover-chip: #d2d2d2;
   --section-rail-popover-chip-icon: #8f8f8f;
+  --section-rail-edge-offset: 0.4rem;
+  --section-rail-height: min(78vh, 32rem);
+  --section-rail-hit-width: 2.75rem;
+  --section-rail-z-index: 30;
 
   position: fixed;
   top: 50%;
-  left: 0.4rem;
-  z-index: 30;
+  left: max(var(--section-rail-edge-offset), env(safe-area-inset-left));
+  z-index: var(--section-rail-z-index);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.22rem;
-  height: min(78vh, 32rem);
+  height: var(--section-rail-height);
   padding: 0.15rem 0;
   pointer-events: none;
 }
@@ -32,9 +36,20 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  width: 1.2rem;
+  width: var(--section-rail-hit-width);
   flex: 1 1 auto;
   min-height: 0.28rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-rail__tick:focus-visible {
+  outline: none;
+}
+
+.section-rail__tick:focus-visible .section-rail__mark {
+  outline: 2px solid color-mix(in srgb, var(--section-rail-ink) 72%, transparent);
+  outline-offset: 3px;
 }
 
 .section-rail__mark {
@@ -75,6 +90,17 @@
   transform: translateY(-50%) translateX(-0.2rem);
   pointer-events: none;
   transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.section-rail__tick:first-child .section-rail__popover {
+  top: 0;
+  transform: translateY(0) translateX(-0.2rem);
+}
+
+.section-rail__tick:last-child .section-rail__popover {
+  top: auto;
+  bottom: 0;
+  transform: translateY(0) translateX(-0.2rem);
 }
 
 .section-rail__popover-title {
@@ -143,12 +169,19 @@
   transform: translateY(-50%) translateX(0);
 }
 
+.section-rail__tick:first-child.is-hovered .section-rail__popover,
+.section-rail__tick:first-child:focus-visible .section-rail__popover,
+.section-rail__tick:last-child.is-hovered .section-rail__popover,
+.section-rail__tick:last-child:focus-visible .section-rail__popover {
+  transform: translateY(0) translateX(0);
+}
+
 .section-rail__tick.is-active .section-rail__mark {
   background: color-mix(in srgb, var(--section-rail-muted) 55%, var(--section-rail-ink));
 }
 
 .section-rail__tick.is-active.is-anchor .section-rail__mark,
-.section-rail__tick[aria-current="true"] .section-rail__mark {
+.section-rail__tick[aria-current] .section-rail__mark {
   width: 0.95rem;
   height: 2px;
   background: var(--section-rail-ink);
@@ -156,8 +189,8 @@
 
 @media (max-width: 720px) {
   .section-rail {
-    left: 0.18rem;
-    height: min(62vh, 24rem);
+    --section-rail-edge-offset: 0;
+    --section-rail-height: min(62vh, 24rem);
     gap: 0.18rem;
   }
 
@@ -166,7 +199,7 @@
   }
 
   .section-rail__tick.is-active.is-anchor .section-rail__mark,
-  .section-rail__tick[aria-current="true"] .section-rail__mark,
+  .section-rail__tick[aria-current] .section-rail__mark,
   .section-rail__tick.is-hovered.is-anchor .section-rail__mark {
     width: 0.78rem;
   }
@@ -175,6 +208,12 @@
     left: 1rem;
     width: min(15.5rem, calc(100vw - 2rem));
     padding: 0.75rem 0.8rem;
+  }
+}
+
+@media (hover: none) {
+  .section-rail__popover {
+    display: none;
   }
 }
 
