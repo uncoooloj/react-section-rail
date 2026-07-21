@@ -6,8 +6,16 @@ Give long pages a fixed left rail of ticks. Hover a tick to preview the section.
 
 ## Install
 
+From GitHub (recommended until npm publish):
+
 ```bash
-npm install react-section-rail
+npm install github:uncoooloj/react-section-rail
+```
+
+Or add to `package.json`:
+
+```json
+"react-section-rail": "github:uncoooloj/react-section-rail"
 ```
 
 Peer dependencies: `react` and `react-dom` 18+.
