@@ -1,0 +1,60 @@
+{
+  "name": "react-section-rail",
+  "version": "0.1.0",
+  "description": "Cursor-style left tick rail for in-page section navigation in React.",
+  "license": "MIT",
+  "author": "Ojimaojo Udale-Ameh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uncoooloj/react-section-rail.git"
+  },
+  "keywords": [
+    "react",
+    "navigation",
+    "scroll-spy",
+    "section-rail",
+    "tick-rail"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "tsup": "^8.5.0",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,186 @@
+/* Cursor-style left tick rail. Override tokens on .section-rail to theme. */
+
+.section-rail {
+  --section-rail-ink: #111111;
+  --section-rail-muted: #737373;
+  --section-rail-faint: #a3a3a3;
+  --section-rail-popover-bg: #2b2b2b;
+  --section-rail-popover-border: rgba(255, 255, 255, 0.08);
+  --section-rail-popover-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+  --section-rail-popover-title: #f7f7f7;
+  --section-rail-popover-body: #b0b0b0;
+  --section-rail-popover-chip: #d2d2d2;
+  --section-rail-popover-chip-icon: #8f8f8f;
+
+  position: fixed;
+  top: 50%;
+  left: 0.4rem;
+  z-index: 30;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.22rem;
+  height: min(78vh, 32rem);
+  padding: 0.15rem 0;
+  pointer-events: none;
+}
+
+.section-rail__tick {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  width: 1.2rem;
+  flex: 1 1 auto;
+  min-height: 0.28rem;
+}
+
+.section-rail__mark {
+  display: block;
+  width: 0.48rem;
+  height: 1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--section-rail-faint) 80%, transparent);
+  transition:
+    width 0.14s ease,
+    background-color 0.14s ease,
+    height 0.14s ease;
+}
+
+.section-rail__tick.is-section .section-rail__mark {
+  width: 0.68rem;
+  background: color-mix(in srgb, var(--section-rail-muted) 75%, var(--section-rail-faint));
+}
+
+.section-rail__tick.is-item .section-rail__mark {
+  width: 0.42rem;
+  opacity: 0.9;
+}
+
+.section-rail__popover {
+  position: absolute;
+  left: 1.25rem;
+  top: 50%;
+  z-index: 2;
+  width: min(17.5rem, calc(100vw - 2.5rem));
+  padding: 0.85rem 0.95rem 0.9rem;
+  border-radius: 12px;
+  background: var(--section-rail-popover-bg);
+  border: 1px solid var(--section-rail-popover-border);
+  box-shadow: var(--section-rail-popover-shadow);
+  color: var(--section-rail-popover-title);
+  opacity: 0;
+  transform: translateY(-50%) translateX(-0.2rem);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.section-rail__popover-title {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--section-rail-popover-title);
+}
+
+.section-rail__popover-body {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--section-rail-popover-body);
+}
+
+.section-rail__popover-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.7rem;
+}
+
+.section-rail__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  max-width: 100%;
+  padding: 0.22rem 0.42rem;
+  border-radius: 7px;
+  border: 1px solid var(--section-rail-popover-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--section-rail-popover-chip);
+  font-size: 0.68rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-rail__chip-icon {
+  color: var(--section-rail-popover-chip-icon);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.62rem;
+}
+
+.section-rail__tick.is-hovered .section-rail__mark,
+.section-rail__tick:focus-visible .section-rail__mark {
+  width: 0.82rem;
+  background: color-mix(in srgb, var(--section-rail-ink) 55%, var(--section-rail-muted));
+}
+
+.section-rail__tick.is-hovered.is-anchor .section-rail__mark,
+.section-rail__tick:focus-visible.is-anchor .section-rail__mark {
+  width: 1.05rem;
+  height: 2px;
+  background: var(--section-rail-ink);
+}
+
+.section-rail__tick.is-hovered .section-rail__popover,
+.section-rail__tick:focus-visible .section-rail__popover {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.section-rail__tick.is-active .section-rail__mark {
+  background: color-mix(in srgb, var(--section-rail-muted) 55%, var(--section-rail-ink));
+}
+
+.section-rail__tick.is-active.is-anchor .section-rail__mark,
+.section-rail__tick[aria-current="true"] .section-rail__mark {
+  width: 0.95rem;
+  height: 2px;
+  background: var(--section-rail-ink);
+}
+
+@media (max-width: 720px) {
+  .section-rail {
+    left: 0.18rem;
+    height: min(62vh, 24rem);
+    gap: 0.18rem;
+  }
+
+  .section-rail__mark {
+    width: 0.36rem;
+  }
+
+  .section-rail__tick.is-active.is-anchor .section-rail__mark,
+  .section-rail__tick[aria-current="true"] .section-rail__mark,
+  .section-rail__tick.is-hovered.is-anchor .section-rail__mark {
+    width: 0.78rem;
+  }
+
+  .section-rail__popover {
+    left: 1rem;
+    width: min(15.5rem, calc(100vw - 2rem));
+    padding: 0.75rem 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-rail__mark,
+  .section-rail__popover {
+    transition: none;
+  }
+}
