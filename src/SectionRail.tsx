@@ -8,6 +8,16 @@ function defaultResolveTarget(id: string) {
   return document.getElementById(id)
 }
 
+function readHash() {
+  const value = window.location.hash.slice(1)
+
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 export function SectionRail({
   items,
   ariaLabel = "Page sections",
@@ -20,25 +30,42 @@ export function SectionRail({
   const [hoveredId, setHoveredId] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!items.length || !("IntersectionObserver" in window)) return
+    if (!items.length) return
 
-    const nodes = items
-      .map((item) => resolveTarget(item.id))
-      .filter((node): node is HTMLElement => Boolean(node))
-
-    if (!nodes.length) return
-
+    const itemIds = new Set(items.map((item) => item.id))
     const setFromHash = () => {
-      const hash = window.location.hash.slice(1)
-      if (hash && items.some((item) => item.id === hash)) setActiveId(hash)
+      const hash = readHash()
+      if (hash && itemIds.has(hash)) setActiveId(hash)
     }
     setFromHash()
 
-    const hash = window.location.hash.slice(1)
-    if (hash && items.some((item) => item.id === hash)) {
+    const hash = readHash()
+    if (hash && itemIds.has(hash)) {
       const target = resolveTarget(hash)
       target?.scrollIntoView({ behavior: "auto", block: scrollBlock, inline: "nearest" })
     }
+
+    window.addEventListener("hashchange", setFromHash)
+    window.addEventListener("popstate", setFromHash)
+    const removeLocationListeners = () => {
+      window.removeEventListener("hashchange", setFromHash)
+      window.removeEventListener("popstate", setFromHash)
+    }
+
+    if (typeof window.IntersectionObserver !== "function") {
+      return removeLocationListeners
+    }
+
+    const resolved = items.flatMap((item) => {
+      const node = resolveTarget(item.id)
+      return node ? [{ id: item.id, node }] : []
+    })
+
+    if (!resolved.length) {
+      return removeLocationListeners
+    }
+
+    const idByNode = new Map<Element, string>(resolved.map(({ id, node }) => [node, id]))
 
     const spy = new IntersectionObserver(
       (entries) => {
@@ -48,19 +75,25 @@ export function SectionRail({
           return
         }
         const top = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-        if (top?.target.id) setActiveId(top.target.id)
+        const id = top ? idByNode.get(top.target) : undefined
+        if (id) setActiveId(id)
       },
       { rootMargin: "-42% 0px -48% 0px", threshold: 0 },
     )
 
-    nodes.forEach((node) => spy.observe(node))
-    window.addEventListener("hashchange", setFromHash)
+    resolved.forEach(({ node }) => spy.observe(node))
 
     return () => {
       spy.disconnect()
-      window.removeEventListener("hashchange", setFromHash)
+      removeLocationListeners()
     }
   }, [items, resolveTarget, scrollBlock])
+
+  useEffect(() => {
+    if (!items.some((item) => item.id === activeId)) {
+      setActiveId(items[0]?.id ?? "")
+    }
+  }, [activeId, items])
 
   if (items.length < minItems) return null
 
@@ -75,7 +108,7 @@ export function SectionRail({
       inline: "nearest",
     })
     setActiveId(id)
-    history.pushState(null, "", `#${id}`)
+    window.history.pushState(null, "", `#${encodeURIComponent(id)}`)
   }
 
   return (
@@ -100,9 +133,9 @@ export function SectionRail({
             ]
               .filter(Boolean)
               .join(" ")}
-            href={`#${item.id}`}
+            href={`#${encodeURIComponent(item.id)}`}
             aria-label={item.label}
-            aria-current={active ? "true" : undefined}
+            aria-current={active ? "location" : undefined}
             onClick={(event) => {
               event.preventDefault()
               scrollToTarget(item.id)
